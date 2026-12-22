@@ -1,32 +1,42 @@
 package com.ebankservice.creditservice.controller;
 
 import com.ebankservice.creditservice.entities.BankCredit;
-import com.ebankservice.creditservice.repository.CreditRepository;
-import org.springframework.beans.factory.annotation.Autowire;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import com.ebankservice.creditservice.entities.Status;
+import com.ebankservice.creditservice.service.CreditService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
-import java.util.UUID;
+import java.util.List;
 
-@RestController()
+@RestController
+@RequestMapping("/api/credits")
+@RequiredArgsConstructor
 public class CreditController {
 
-    @Autowired
-    private CreditRepository creditRepository;
+    private final CreditService creditService;
 
-    @PostMapping("credit")
-    public BankCredit saveCredit(@RequestBody BankCredit bankCredit){
-        try {
-            bankCredit.setId(UUID.randomUUID().toString());
-            bankCredit.setAmount(bankCredit.getAmount());
-            bankCredit.setCreatedAt(new Date());
-            bankCredit.setDuration(bankCredit.getDuration());
-            return creditRepository.save(bankCredit);
-        }catch (Exception e) {
-            throw new RuntimeException();
-        }
+    @PostMapping
+    public BankCredit create(@RequestBody BankCredit request) {
+        return creditService.create(request);
+    }
+
+    @GetMapping("/customer/{customerId}")
+    public List<BankCredit> byCustomer(@PathVariable Long customerId) {
+        return creditService.getByCustomer(customerId);
+    }
+
+    @GetMapping
+    public List<BankCredit> all() {
+        return creditService.getAll();
+    }
+
+    @PostMapping("/{id}/accept")
+    public BankCredit accept(@PathVariable Long id) {
+        return creditService.decide(id, Status.ACCEPTEE);
+    }
+
+    @PostMapping("/{id}/refuse")
+    public BankCredit refuse(@PathVariable Long id) {
+        return creditService.decide(id, Status.REFUSEE);
     }
 }
